@@ -1,3 +1,23 @@
 // expect: == test chunk ==
 // expect: 0000 0123 OP_CONSTANT         0 '1.2'
-// expect: 0002    | OP_RETURN
+// expect: 0002    | OP_CONSTANT         1 '3.4'
+// expect: 0004    | OP_ADD
+// expect: 0005    | OP_CONSTANT         2 '5.6'
+// expect: 0007    | OP_DIVIDE
+// expect: 0008    | OP_NEGATE
+// expect: 0009    | OP_RETURN
+// expect:           
+// expect: 0000 0123 OP_CONSTANT         0 '1.2'
+// expect:           [1.2]
+// expect: 0002    | OP_CONSTANT         1 '3.4'
+// expect:           [1.2][3.4]
+// expect: 0004    | OP_ADD
+// expect:           [4.6]
+// expect: 0005    | OP_CONSTANT         2 '5.6'
+// expect:           [4.6][5.6]
+// expect: 0007    | OP_DIVIDE
+// expect:           [0.821429]
+// expect: 0008    | OP_NEGATE
+// expect:           [-0.821429]
+// expect: 0009    | OP_RETURN
+// expect: -0.821429

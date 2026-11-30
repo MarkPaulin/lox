@@ -1,3 +1,4 @@
+import difflib
 import logging
 from pathlib import Path
 import subprocess
@@ -19,7 +20,12 @@ def run_test_file(file: Path):
     if len(expected) > 0:
         expected = "\n".join(expected) + "\n"
         if expected != out:
-            logging.error(f"expected:\n{expected}\ngot:\n{out}")
+            logging.error(f"expected:\n{expected}")
+            logging.error(f"got:\n{out}")
+            diff = difflib.ndiff(expected.splitlines(keepends=True),
+                                 out.splitlines(keepends=True))
+            diff = "".join(diff)
+            logging.error(f"diff: {diff}")
             return
     else:
         logging.info(f"no expectations found in {file}")
