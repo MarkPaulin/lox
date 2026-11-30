@@ -13,13 +13,16 @@ def run_test_file(file: Path):
     logging.info(f"test file: {file}")
     out = subprocess.check_output([executable, file], text = True)
     logging.info("ran!")
-    lines = file.read_text()
+    text = file.read_text()
+    lines = text.splitlines()
     expected = [line[len(expect_prefix):] for line in lines if line.startswith(expect_prefix)]
     if len(expected) > 0:
-        expected = "\n".join(expected)
+        expected = "\n".join(expected) + "\n"
         if expected != out:
-            logging.info(f"expected:\n{expected}\ngot:\n{out}")
+            logging.error(f"expected:\n{expected}\ngot:\n{out}")
             return
+    else:
+        logging.info(f"no expectations found in {file}")
 
     logging.info("passed!")
 
