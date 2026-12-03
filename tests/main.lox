@@ -1,2 +1,5 @@
-"pine" + "apple"
+print "sheep";
+print "pine" + "apple";
+// expect: sheep
 // expect: pineapple
+// expect: cow
