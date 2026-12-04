@@ -18,8 +18,8 @@ def find_prefixed_lines(lines: list[str], prefix: str) -> list[str]:
 def strip_debug_lines(lines: list[str]) -> list[str]:
     """strip debug lines from output
 
-    this function is brittle! as of chapter 20ish, clox prints a lot of debug
-    lines. if the first line is `== code ==`, i'm assuming it's doing that.
+    this function is brittle! as of chapter 22ish, clox prints a lot of debug
+    lines. if the first line is `== <script> ==`, i'm assuming it's doing that.
     i keep any lines following an OP_PRINT line, and because i can't tell the
     difference between the two times OP_PRINT appears, i'll remove any lines
     that contain that OP_ prefix. this will probably break quickly.
@@ -30,13 +30,13 @@ def strip_debug_lines(lines: list[str]) -> list[str]:
     Returns:
         list[str]: lines of output with debug statements removed
     """    
-    has_debug_lines = lines[0] == "== code =="
+    has_debug_lines = lines[0] == "== <script> =="
     if not has_debug_lines: return lines
     out = [lines[idx + 1] for idx, line in enumerate(lines) if "OP_PRINT" in line]
     out = [line for line in out if "OP_" not in line]
     return out
 
-def run_test_file(file: Path):
+def run_test_file(file: Path) -> bool:
     logging.info(f"test file: {file}")
     text = file.read_text()
     lines = text.splitlines()
@@ -50,18 +50,18 @@ def run_test_file(file: Path):
             logging.info(f"got expected returncode {expected_exit[0]}")
         else:
             logging.error(f"expected returncode {expected_exit[0]}, got {out.returncode}")
-            return
+            return False
         if out.returncode != 0:
             if len(expected_error) > 0:
                 if any(err not in out.stderr for err in expected_error):
                     exp_err = "\n".join(expected_error)
                     logging.error(f"expected error:\n{exp_err}\ngot:\n{out.stderr}")
-                    return
+                    return False
                 else:
                     logging.info("got expected errors")
     elif out.returncode != 0:
         logging.error(f"unexpected return code: {out.returncode}")
-        return
+        return False
     
     if len(expected) > 0:
         got = out.stdout.splitlines()
@@ -72,19 +72,27 @@ def run_test_file(file: Path):
                                  got)
             diff = "\n".join(diff)
             logging.error(f"diff:\n{diff}")
-            return
+            return False
         else:
             logging.info("got all expected outputs")
     else:
         logging.info(f"no expectations found in {file}")
 
     logging.info("passed!")
+    return True
 
 
 def main():
     logging.basicConfig(level=logging.INFO)
+    had_error = False
     for file in files:
-        run_test_file(file)
+        if not run_test_file(file):
+            had_error = True
+
+    if had_error:
+        logging.error("got errors!")
+    else:
+        logging.info("all tests passed")
 
 if __name__ == "__main__":
     main()
