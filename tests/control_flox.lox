@@ -1,0 +1,25 @@
+var a = true;
+
+if (a) {
+    print "a";
+} else {
+    print "b";
+}
+// expect: a
+
+if (false) {
+    print "false";
+} else {
+    print "true";
+}
+// expect: true
+
+var a = 0;
+
+while (a < 3) {
+    a = a + 1;
+    print a;
+}
+// expect: 1
+// expect: 2
+// expect: 3
