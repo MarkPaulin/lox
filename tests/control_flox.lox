@@ -1,3 +1,4 @@
+// filename is a typo but i found it funny
 var a = true;
 
 if (a) {
@@ -23,3 +24,10 @@ while (a < 3) {
 // expect: 1
 // expect: 2
 // expect: 3
+
+var t = 0;
+for (var i = 0; i < 5; i = i + 1) {
+    t = t + i;
+}
+print t;
+// expect: 10
