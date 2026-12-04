@@ -1,0 +1,6 @@
+fun f(x, y, z) {
+    return x + y + z;
+}
+
+print 1 + f(4, 5, 6);
+// expect: 16

@@ -19,7 +19,7 @@ def strip_debug_lines(lines: list[str]) -> list[str]:
     """strip debug lines from output
 
     this function is brittle! as of chapter 22ish, clox prints a lot of debug
-    lines. if the first line is `== <script> ==`, i'm assuming it's doing that.
+    lines. if the first line starts with `==`, i'm assuming it's doing that.
     i keep any lines following an OP_PRINT line, and because i can't tell the
     difference between the two times OP_PRINT appears, i'll remove any lines
     that contain that OP_ prefix. this will probably break quickly.
@@ -30,7 +30,7 @@ def strip_debug_lines(lines: list[str]) -> list[str]:
     Returns:
         list[str]: lines of output with debug statements removed
     """    
-    has_debug_lines = lines[0] == "== <script> =="
+    has_debug_lines = lines[0].startswith("==")
     if not has_debug_lines: return lines
     out = [lines[idx + 1] for idx, line in enumerate(lines) if "OP_PRINT" in line]
     out = [line for line in out if "OP_" not in line]
