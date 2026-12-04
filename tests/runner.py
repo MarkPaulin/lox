@@ -10,6 +10,7 @@ executable = Path(__file__).parent.parent / "clox"
 
 expect_prefix = "// expect: "
 expect_exit_prefix = "// expect exit: "
+expect_error_prefix = "// expect error: "
 
 def find_prefixed_lines(lines: list[str], prefix: str) -> list[str]:
     return [line[len(prefix):] for line in lines if line.startswith(prefix)]
@@ -41,31 +42,39 @@ def run_test_file(file: Path):
     lines = text.splitlines()
     expected = find_prefixed_lines(lines, expect_prefix)
     expected_exit = find_prefixed_lines(lines, expect_exit_prefix)
+    expected_error = find_prefixed_lines(lines, expect_error_prefix)
 
-    try:
-        out = subprocess.check_output([executable, file], text=True)
-    except subprocess.CalledProcessError as e:
-        if len(expected_exit) == 1:
-            if int(expected_exit[0]) == e.returncode:
-                logging.info(f"failed with expected returncode {expected_exit[0]}")
-            else:
-                logging.error(f"expected returncode {expected_exit[0]}, got {e.returncode}")
+    out = subprocess.run([executable, file], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if len(expected_exit) == 1:
+        if int(expected_exit[0]) == out.returncode:
+            logging.info(f"got expected returncode {expected_exit[0]}")
         else:
-            logging.info(f"unexpected error, exit code {e.returncode}")
+            logging.error(f"expected returncode {expected_exit[0]}, got {out.returncode}")
+            return
+        if out.returncode != 0:
+            if len(expected_error) > 0:
+                if any(err not in out.stderr for err in expected_error):
+                    exp_err = "\n".join(expected_error)
+                    logging.error(f"expected error:\n{exp_err}\ngot:\n{out.stderr}")
+                    return
+                else:
+                    logging.info("got expected errors")
+    elif out.returncode != 0:
+        logging.error(f"unexpected return code: {out.returncode}")
         return
     
-    logging.info("ran!")
-    
     if len(expected) > 0:
-        out = out.splitlines()
-        out = strip_debug_lines(out)
+        got = out.stdout.splitlines()
+        got = strip_debug_lines(got)
 
-        if any(exp != got for exp, got in zip(expected, out)):
+        if any(exp != actual for exp, actual in zip(expected, got)):
             diff = difflib.ndiff(expected,
-                                 out)
+                                 got)
             diff = "\n".join(diff)
             logging.error(f"diff:\n{diff}")
             return
+        else:
+            logging.info("got all expected outputs")
     else:
         logging.info(f"no expectations found in {file}")
 

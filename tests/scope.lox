@@ -1,0 +1,9 @@
+{
+    var a = "outer";
+    {
+        var a = a;
+        print a;
+    }
+}
+// expect exit: 65
+// expect error: Can't read local variable in its own initializer.
