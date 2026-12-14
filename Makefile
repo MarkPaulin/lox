@@ -1,6 +1,6 @@
 NAME := clox
 CFLAGS := -Wall -Wextra -Werror -Wno-unused-parameter
-SOURCES := $(wildcard *.c)
+SOURCES := $(wildcard src/*.c)
 TESTS := $(wildcard tests/*.lox)
 
 .default: $(NAME)
